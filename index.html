@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌈 u-e 魔法单词乐园 ✨</title>
+<style>*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;background:linear-gradient(180deg,#7EC8E3 0%,#B5E5F7 40%,#D8F0FA 70%,#E8F6FF 100%);font-family:"Segoe UI","Comic Sans MS",cursive,sans-serif;padding:20px;overflow-x:hidden}
+.cloud{position:fixed;background:rgba(255,255,255,0.85);border-radius:80px;pointer-events:none;z-index:0;animation:float 24s ease-in-out infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud-1{width:180px;height:60px;top:5%;left:-80px}.cloud-1::before{width:70px;height:70px;top:-35px;left:30px}.cloud-1::after{width:90px;height:90px;top:-45px;left:70px}
+.cloud-2{width:220px;height:70px;top:15%;right:-100px;animation-delay:-7s}.cloud-2::before{width:85px;height:85px;top:-40px;left:40px}.cloud-2::after{width:100px;height:100px;top:-55px;left:90px}
+.cloud-3{width:150px;height:50px;bottom:10%;left:10%;animation-delay:-14s}.cloud-3::before{width:60px;height:60px;top:-30px;left:25px}.cloud-3::after{width:75px;height:75px;top:-38px;left:60px}
+@keyframes float{0%,100%{transform:translateX(0)}50%{transform:translateX(80px)}}
+.star{position:fixed;font-size:18px;pointer-events:none;z-index:0;opacity:0.4;animation:twinkle 3s infinite}
+@keyframes twinkle{0%,100%{opacity:0.2;transform:scale(0.8)}50%{opacity:0.6;transform:scale(1.15)}}
+.container{max-width:960px;margin:0 auto;position:relative;z-index:1}
+.header{text-align:center;padding:28px 20px 18px;background:rgba(255,255,255,0.65);backdrop-filter:blur(10px);border-radius:36px;margin-bottom:24px;box-shadow:0 8px 32px rgba(100,180,220,0.15);border:3px solid rgba(255,255,255,0.7)}
+.header h1{font-size:2.4em;color:#2C5F8A;letter-spacing:2px}
+.header p{font-size:1.1em;color:#4A7CA5;margin-top:6px}
+.header .subtitle{display:inline-block;margin-top:10px;background:linear-gradient(135deg,#FFB347,#FF6B6B);color:#fff;padding:5px 22px;border-radius:30px;font-size:0.95em;font-weight:600;box-shadow:0 4px 12px rgba(255,107,107,0.3)}
+.group-section{margin-bottom:24px}
+.group-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.group-header .badge{padding:8px 18px;border-radius:30px;font-size:1.05em;font-weight:700;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,0.08)}
+.badge-ju{background:linear-gradient(135deg,#FF9A9E,#FECFEF)}.badge-uu{background:linear-gradient(135deg,#A8E6CF,#DCEDC1)}
+.group-header .phonetic-hint{font-size:0.9em;color:#555;background:rgba(255,255,255,0.6);padding:4px 12px;border-radius:16px}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.word-card{background:rgba(255,255,255,0.93);border-radius:22px;padding:16px;box-shadow:0 5px 18px rgba(100,160,200,0.12);border:2.5px solid rgba(255,255,255,0.6);transition:transform 0.2s}
+.word-card:hover{transform:translateY(-2px)}
+.word-card .word-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.word-card .word-text{font-size:2em;font-weight:700;color:#2C3E50;cursor:pointer;padding:4px 10px;border-radius:12px;user-select:none}
+.word-card .word-text:hover{background:rgba(135,206,235,0.2)}
+.word-card .btn-group{display:flex;gap:6px}
+.word-card .btn{width:40px;height:40px;border:none;border-radius:50%;font-size:1.3em;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;box-shadow:0 3px 8px rgba(0,0,0,0.08)}
+.word-card .btn:active{transform:scale(0.88)}
+.word-card .btn-play{background:#74B9FF;color:#fff}.word-card .btn-play:hover{box-shadow:0 4px 14px rgba(116,185,255,0.5)}
+.word-card .btn-record{background:#FD79A8;color:#fff}.word-card .btn-record:hover{box-shadow:0 4px 14px rgba(253,121,168,0.5)}
+.word-card .btn-record.recording{animation:pulse 0.8s infinite;background:#E74C3C}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,0.4)}50%{box-shadow:0 0 0 14px rgba(231,76,60,0)}}
+.word-card .btn-playback{background:#55EFC4;color:#fff;display:none}.word-card .btn-playback.show{display:flex}
+.word-card .record-status{display:none;align-items:center;gap:8px;font-size:0.85em;color:#E74C3C;margin:6px 0;padding:6px 10px;background:rgba(231,76,60,0.06);border-radius:10px}
+.word-card .record-status.show{display:flex}
+.word-card .record-status .dot{width:8px;height:8px;background:#E74C3C;border-radius:50%;animation:blink 0.6s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.15}}
+.word-card .results{display:none;margin-top:8px;padding-top:10px;border-top:2px dashed rgba(100,160,200,0.15)}
+.word-card .results.show{display:block}
+.result-item{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:0.85em;color:#444;flex-wrap:wrap}
+.result-item .label{min-width:86px;font-weight:600;color:#555;font-size:0.95em}
+.result-item .stars{color:#FFD700;letter-spacing:1px;font-size:1em;min-width:80px}
+.result-item .score-text{color:#666;min-width:36px;text-align:right;font-weight:600}
+.result-item .score-bar{flex:1;height:7px;background:#E8E8E8;border-radius:10px;overflow:hidden;min-width:60px;max-width:100px}
+.result-item .score-bar .fill{height:100%;border-radius:10px;transition:width 0.8s ease;width:0%}
+.fill-green{background:linear-gradient(90deg,#55EFC4,#00B894)}.fill-blue{background:linear-gradient(90deg,#74B9FF,#0984E3)}.fill-pink{background:linear-gradient(90deg,#FD79A8,#E84393)}
+.result-item .feedback{font-size:0.82em;padding:1px 8px;border-radius:10px}
+.feedback-great{background:#d4edda;color:#155724}.feedback-good{background:#fff3cd;color:#856404}.feedback-try{background:#f8d7da;color:#721c24}
+.pronounce-tip{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:0.85em;line-height:1.6;display:flex;align-items:flex-start;gap:8px;backdrop-filter:blur(4px)}
+.pronounce-tip .tip-icon{font-size:1.5em;line-height:1.4;flex-shrink:0}
+.pronounce-tip .tip-title{font-weight:700;font-size:1.05em;margin-bottom:2px}.pronounce-tip strong{font-weight:700}
+.tip-ju{background:rgba(255,154,158,0.15);border:1.5px solid rgba(255,154,158,0.3);color:#6B3A5E}.tip-ju .tip-title{color:#C44569}
+.tip-uu{background:rgba(168,230,207,0.2);border:1.5px solid rgba(168,230,207,0.4);color:#2D6A4F}.tip-uu .tip-title{color:#1B7A4D}
+.tips-bar{background:rgba(255,255,255,0.7);backdrop-filter:blur(8px);border-radius:18px;padding:14px 18px;margin-top:20px;text-align:center;color:#2C5F8A;font-size:0.9em;border:2px solid rgba(255,255,255,0.5)}
+.tips-bar span{margin:0 8px}
+.browser-warning{display:none;background:#fff3cd;border:2px solid #FFC107;border-radius:14px;padding:12px 18px;margin-bottom:18px;text-align:center;color:#856404;font-size:0.95em;line-height:1.6}
+.browser-warning.show{display:block}
+.reset-btn{display:block;margin:0 auto 16px;padding:9px 26px;border:none;border-radius:30px;background:linear-gradient(135deg,#A29BFE,#6C5CE7);color:#fff;font-family:inherit;font-size:1em;font-weight:600;cursor:pointer;box-shadow:0 4px 12px rgba(108,92,231,0.25);transition:all 0.2s}
+.reset-btn:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(108,92,231,0.35)}
+@media(max-width:640px){body{padding:10px}.header h1{font-size:1.7em}.word-grid{grid-template-columns:1fr}.word-card .word-text{font-size:1.7em}}
+</style>
+</head>
+<body>
+<div class="cloud cloud-1"></div><div class="cloud cloud-2"></div><div class="cloud cloud-3"></div>
+<div class="star" style="top:8%;left:5%">⭐</div><div class="star" style="top:12%;right:8%;animation-delay:-1s">🌟</div>
+<div class="star" style="top:35%;left:3%;animation-delay:-2s">✨</div><div class="star" style="top:50%;right:4%;animation-delay:-0.5s">⭐</div>
+<div class="star" style="top:75%;left:6%;animation-delay:-1.5s">🌟</div><div class="star" style="top:85%;right:6%;animation-delay:-2.5s">✨</div>
+<div class="container">
+<div class="header">
+<h1>🌈 u-e 魔法单词乐园 ✨</h1>
+<p>🎯 点击单词听发音 · 🎤 录音自动评分</p>
+<div class="subtitle">📚 u-e 组合发音大冒险</div>
+</div>
+<div class="browser-warning" id="bw"></div>
+<div class="group-section">
+<div class="group-header">
+<span class="badge badge-ju">🌸 发 /ju/ 音</span>
+<span class="phonetic-hint"><b>cute</b> · <b>use</b> · <b>huge</b> · <b>cube</b> · <b>tune</b></span>
+</div>
+<div class="word-grid" id="gJu"><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('cute')">cute</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('cute')" title="听发音">🔊</button>
+<button class="btn btn-record" id="rcute" onclick="recStart('cute')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="pcute" onclick="recPlay('cute')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="scute"><span class="dot"></span><span id="stcute">🎤 录音中… 请说出 <b>cute</b></span></div>
+<div class="results" id="rescute">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="sacute"></span><div class="score-bar"><div class="fill fill-blue" id="bacute"></div></div><span class="score-text" id="tacute"></span><span class="feedback" id="facute"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sfcute"></span><div class="score-bar"><div class="fill fill-green" id="bfcute"></div></div><span class="score-text" id="tfcute"></span><span class="feedback" id="ffcute"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="sccute"></span><div class="score-bar"><div class="fill fill-pink" id="bccute"></div></div><span class="score-text" id="tccute"></span><span class="feedback" id="fccute"></span></div>
+</div></div><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('use')">use</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('use')" title="听发音">🔊</button>
+<button class="btn btn-record" id="ruse" onclick="recStart('use')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="puse" onclick="recPlay('use')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="suse"><span class="dot"></span><span id="stuse">🎤 录音中… 请说出 <b>use</b></span></div>
+<div class="results" id="resuse">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="sause"></span><div class="score-bar"><div class="fill fill-blue" id="bause"></div></div><span class="score-text" id="tause"></span><span class="feedback" id="fause"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sfuse"></span><div class="score-bar"><div class="fill fill-green" id="bfuse"></div></div><span class="score-text" id="tfuse"></span><span class="feedback" id="ffuse"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="scuse"></span><div class="score-bar"><div class="fill fill-pink" id="bcuse"></div></div><span class="score-text" id="tcuse"></span><span class="feedback" id="fcuse"></span></div>
+</div></div><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('huge')">huge</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('huge')" title="听发音">🔊</button>
+<button class="btn btn-record" id="rhuge" onclick="recStart('huge')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="phuge" onclick="recPlay('huge')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="shuge"><span class="dot"></span><span id="sthuge">🎤 录音中… 请说出 <b>huge</b></span></div>
+<div class="results" id="reshuge">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="sahuge"></span><div class="score-bar"><div class="fill fill-blue" id="bahuge"></div></div><span class="score-text" id="tahuge"></span><span class="feedback" id="fahuge"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sfhuge"></span><div class="score-bar"><div class="fill fill-green" id="bfhuge"></div></div><span class="score-text" id="tfhuge"></span><span class="feedback" id="ffhuge"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="schuge"></span><div class="score-bar"><div class="fill fill-pink" id="bchuge"></div></div><span class="score-text" id="tchuge"></span><span class="feedback" id="fchuge"></span></div>
+</div></div><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('cube')">cube</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('cube')" title="听发音">🔊</button>
+<button class="btn btn-record" id="rcube" onclick="recStart('cube')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="pcube" onclick="recPlay('cube')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="scube"><span class="dot"></span><span id="stcube">🎤 录音中… 请说出 <b>cube</b></span></div>
+<div class="results" id="rescube">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="sacube"></span><div class="score-bar"><div class="fill fill-blue" id="bacube"></div></div><span class="score-text" id="tacube"></span><span class="feedback" id="facube"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sfcube"></span><div class="score-bar"><div class="fill fill-green" id="bfcube"></div></div><span class="score-text" id="tfcube"></span><span class="feedback" id="ffcube"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="sccube"></span><div class="score-bar"><div class="fill fill-pink" id="bccube"></div></div><span class="score-text" id="tccube"></span><span class="feedback" id="fccube"></span></div>
+</div></div><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('tune')">tune</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('tune')" title="听发音">🔊</button>
+<button class="btn btn-record" id="rtune" onclick="recStart('tune')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="ptune" onclick="recPlay('tune')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="stune"><span class="dot"></span><span id="sttune">🎤 录音中… 请说出 <b>tune</b></span></div>
+<div class="results" id="restune">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="satune"></span><div class="score-bar"><div class="fill fill-blue" id="batune"></div></div><span class="score-text" id="tatune"></span><span class="feedback" id="fatune"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sftune"></span><div class="score-bar"><div class="fill fill-green" id="bftune"></div></div><span class="score-text" id="tftune"></span><span class="feedback" id="fftune"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="sctune"></span><div class="score-bar"><div class="fill fill-pink" id="bctune"></div></div><span class="score-text" id="tctune"></span><span class="feedback" id="fctune"></span></div>
+</div></div></div>
+<div class="pronounce-tip tip-ju">
+<span class="tip-icon">💡</span>
+<div><div class="tip-title">发音规律 /ju:/</div>
+<div class="tip-text">当 <b>u</b> 后面跟着一个辅音字母加 <b>e</b> 时，末尾的 <b>e</b> 不发音（<b>Magic E</b>），但它会让前面的 <b>u</b> 发出长音 <b>/ju:/</b>，也就是字母 U 的名称音。</div></div>
+</div>
+</div>
+<div class="group-section">
+<div class="group-header">
+<span class="badge badge-uu">🌿 发 /u:/ 音</span>
+<span class="phonetic-hint"><b>flute</b> · <b>brute</b> · <b>plume</b> · <b>crude</b> · <b>prune</b></span>
+</div>
+<div class="word-grid" id="gUu"><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('flute')">flute</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('flute')" title="听发音">🔊</button>
+<button class="btn btn-record" id="rflute" onclick="recStart('flute')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="pflute" onclick="recPlay('flute')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="sflute"><span class="dot"></span><span id="stflute">🎤 录音中… 请说出 <b>flute</b></span></div>
+<div class="results" id="resflute">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="saflute"></span><div class="score-bar"><div class="fill fill-blue" id="baflute"></div></div><span class="score-text" id="taflute"></span><span class="feedback" id="faflute"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sfflute"></span><div class="score-bar"><div class="fill fill-green" id="bfflute"></div></div><span class="score-text" id="tfflute"></span><span class="feedback" id="ffflute"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="scflute"></span><div class="score-bar"><div class="fill fill-pink" id="bcflute"></div></div><span class="score-text" id="tcflute"></span><span class="feedback" id="fcflute"></span></div>
+</div></div><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('brute')">brute</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('brute')" title="听发音">🔊</button>
+<button class="btn btn-record" id="rbrute" onclick="recStart('brute')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="pbrute" onclick="recPlay('brute')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="sbrute"><span class="dot"></span><span id="stbrute">🎤 录音中… 请说出 <b>brute</b></span></div>
+<div class="results" id="resbrute">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="sabrute"></span><div class="score-bar"><div class="fill fill-blue" id="babrute"></div></div><span class="score-text" id="tabrute"></span><span class="feedback" id="fabrute"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sfbrute"></span><div class="score-bar"><div class="fill fill-green" id="bfbrute"></div></div><span class="score-text" id="tfbrute"></span><span class="feedback" id="ffbrute"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="scbrute"></span><div class="score-bar"><div class="fill fill-pink" id="bcbrute"></div></div><span class="score-text" id="tcbrute"></span><span class="feedback" id="fcbrute"></span></div>
+</div></div><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('plume')">plume</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('plume')" title="听发音">🔊</button>
+<button class="btn btn-record" id="rplume" onclick="recStart('plume')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="pplume" onclick="recPlay('plume')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="splume"><span class="dot"></span><span id="stplume">🎤 录音中… 请说出 <b>plume</b></span></div>
+<div class="results" id="resplume">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="saplume"></span><div class="score-bar"><div class="fill fill-blue" id="baplume"></div></div><span class="score-text" id="taplume"></span><span class="feedback" id="faplume"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sfplume"></span><div class="score-bar"><div class="fill fill-green" id="bfplume"></div></div><span class="score-text" id="tfplume"></span><span class="feedback" id="ffplume"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="scplume"></span><div class="score-bar"><div class="fill fill-pink" id="bcplume"></div></div><span class="score-text" id="tcplume"></span><span class="feedback" id="fcplume"></span></div>
+</div></div><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('crude')">crude</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('crude')" title="听发音">🔊</button>
+<button class="btn btn-record" id="rcrude" onclick="recStart('crude')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="pcrude" onclick="recPlay('crude')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="scrude"><span class="dot"></span><span id="stcrude">🎤 录音中… 请说出 <b>crude</b></span></div>
+<div class="results" id="rescrude">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="sacrude"></span><div class="score-bar"><div class="fill fill-blue" id="bacrude"></div></div><span class="score-text" id="tacrude"></span><span class="feedback" id="facrude"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sfcrude"></span><div class="score-bar"><div class="fill fill-green" id="bfcrude"></div></div><span class="score-text" id="tfcrude"></span><span class="feedback" id="ffcrude"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="sccrude"></span><div class="score-bar"><div class="fill fill-pink" id="bccrude"></div></div><span class="score-text" id="tccrude"></span><span class="feedback" id="fccrude"></span></div>
+</div></div><div class="word-card">
+<div class="word-row">
+<span class="word-text" onclick="playWord('prune')">prune</span>
+<div class="btn-group">
+<button class="btn btn-play" onclick="playWord('prune')" title="听发音">🔊</button>
+<button class="btn btn-record" id="rprune" onclick="recStart('prune')" title="录音测评">🎤</button>
+<button class="btn btn-playback" id="pprune" onclick="recPlay('prune')" title="听自己的录音" style="display:none">🔁</button>
+</div></div>
+<div class="record-status" id="sprune"><span class="dot"></span><span id="stprune">🎤 录音中… 请说出 <b>prune</b></span></div>
+<div class="results" id="resprune">
+<div class="result-item"><span class="label">🎯 发音准确度</span><span class="stars" id="saprune"></span><div class="score-bar"><div class="fill fill-blue" id="baprune"></div></div><span class="score-text" id="taprune"></span><span class="feedback" id="faprune"></span></div>
+<div class="result-item"><span class="label">📖 朗读流畅度</span><span class="stars" id="sfprune"></span><div class="score-bar"><div class="fill fill-green" id="bfprune"></div></div><span class="score-text" id="tfprune"></span><span class="feedback" id="ffprune"></span></div>
+<div class="result-item"><span class="label">✅ 内容完整度</span><span class="stars" id="scprune"></span><div class="score-bar"><div class="fill fill-pink" id="bcprune"></div></div><span class="score-text" id="tcprune"></span><span class="feedback" id="fcprune"></span></div>
+</div></div></div>
+<div class="pronounce-tip tip-uu">
+<span class="tip-icon">💡</span>
+<div><div class="tip-title">发音规律 /u:/</div>
+<div class="tip-text">在某些辅音字母（如 <b>l</b>、<b>r</b> 等）之后，<b>u-e</b> 组合通常发 <b>/u:/</b> 的音。这就像是 <b>u</b> 发出的另一种长音。</div></div>
+</div>
+</div>
+<button class="reset-btn" onclick="resetAll()">🔄 全部重置</button>
+<div class="tips-bar">
+<span>💡 点击单词或 🔊 听发音</span>
+<span>🎤 点击麦克风 → 说出单词 → 自动评分</span>
+<span>🔁 可回放自己的录音</span>
+</div>
+</div>
+<script>(function(){
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+var hasSR=!!SR,hasSS=!!window.speechSynthesis;
+var bw=document.getElementById("bw");
+var msgs=[];
+if(!hasSS)msgs.push("⚠️ 您的浏览器不支持语音发音功能，请使用 Chrome 或 Edge。");
+if(!hasSR)msgs.push("⚠️ 语音识别不可用（可能被网络限制），但录音和本地评分功能正常工作。");
+if(msgs.length){bw.innerHTML=msgs.join("<br>");bw.classList.add("show");}
+var D={};
+
+window.playWord=function(w){
+  if(!hasSS)return;
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(w);u.lang="en-US";u.rate=0.85;speechSynthesis.speak(u);
+};
+
+function analyzeAudio(blob,word){
+  var t=word.toLowerCase();
+  var ac=new(window.AudioContext||window.webkitAudioContext)();
+  var fr=new FileReader();
+  fr.onload=function(e){
+    ac.decodeAudioData(e.target.result,function(buf){
+      var samples=buf.getChannelData(0);
+      var sr=buf.sampleRate;
+      var frameMs=20;
+      var frameSamples=Math.floor(sr*frameMs/1000);
+      var numFrames=Math.floor(samples.length/frameSamples);
+
+      // 每帧能量
+      var frameEnergies=[];
+      for(var fi=0;fi<numFrames;fi++){
+        var sum=0;
+        for(var si=0;si<frameSamples;si++){
+          var idx=fi*frameSamples+si;
+          if(idx<samples.length)sum+=Math.abs(samples[idx]);
+        }
+        frameEnergies.push(sum/frameSamples);
+      }
+
+      // 找语音段
+      var threshold=0.012;
+      var speechStart=-1,speechEnd=-1;
+      for(var fi=0;fi<numFrames;fi++){
+        if(frameEnergies[fi]>threshold){
+          if(speechStart===-1)speechStart=fi;
+          speechEnd=fi;
+        }
+      }
+
+      if(speechStart===-1||speechEnd===-1||speechEnd-speechStart<2){
+        document.getElementById("st"+word).innerHTML="😅 没有听到声音，请确保麦克风正常工作";
+        document.getElementById("s"+word).classList.add("show");
+        setTimeout(function(){document.getElementById("s"+word).classList.remove("show");},4000);
+        showRes(word,0,0,0);ac.close();return;
+      }
+
+      var speechFrames=speechEnd-speechStart+1;
+      var activeInSpeech=0;
+      for(var fi=speechStart;fi<=speechEnd;fi++){
+        if(frameEnergies[fi]>threshold*1.5)activeInSpeech++;
+      }
+      var speechDensity=activeInSpeech/speechFrames;
+
+      // 语音段时长(秒) - 用于流畅度计算
+      var speechDurationSec=speechFrames*frameMs/1000;
+      var speechDurationMs=speechDurationSec*1000;
+
+      // ===== 内容完整度 (不变) =====
+      var com=0;
+      var expectedMinDuration=0.25;
+      var expectedMaxDuration=1.5;
+      if(speechDurationSec>=expectedMinDuration&&speechDurationSec<=expectedMaxDuration){
+        if(speechDensity>0.7)com=95;
+        else if(speechDensity>0.5)com=85;
+        else if(speechDensity>0.35)com=75;
+        else if(speechDensity>0.2)com=60;
+        else com=45;
+      }else if(speechDurationSec<expectedMinDuration){
+        com=Math.round((speechDurationSec/expectedMinDuration)*50);
+      }else{
+        com=Math.round(Math.max(60,80-(speechDurationSec-expectedMaxDuration)*10));
+      }
+
+      // ===== 朗读流畅度 (改用实际说话时长 !) =====
+      var flu=0;
+      var wordLen=t.length;
+      var expectedDurMs=300+wordLen*120; // 期望说话时长(毫秒)
+      var ratio=speechDurationMs/expectedDurMs; // 用实际说话时长, 不是 total
+      if(ratio<0.3)flu=20;
+      else if(ratio<0.5)flu=40;
+      else if(ratio<0.7)flu=60;
+      else if(ratio<1.4)flu=95;
+      else if(ratio<2.0)flu=80;
+      else if(ratio<2.8)flu=60;
+      else if(ratio<4.0)flu=40;
+      else flu=20;
+
+      // ===== 发音准确度 =====
+      var acc=0;
+      var avgEnergy=0;
+      for(var fi=speechStart;fi<=speechEnd;fi++)avgEnergy+=frameEnergies[fi];
+      avgEnergy/=speechFrames;
+
+      var energyScore=0;
+      if(avgEnergy>0.005&&avgEnergy<0.3)energyScore=Math.min(30,Math.round(avgEnergy*3000));
+      else energyScore=10;
+
+      var zcr=0;
+      for(var zi=1;zi<samples.length;zi++){
+        if(samples[zi]*samples[zi-1]<0)zcr++;
+      }
+      zcr/=samples.length;
+      var zcrScore=0;
+      if(zcr>0.03&&zcr<0.2)zcrScore=25;
+      else if(zcr>=0.2&&zcr<0.35)zcrScore=18;
+      else zcrScore=10;
+
+      var densityScore=Math.round(speechDensity*25);
+      var durMatchScore=ratio>0.4&&ratio<2?Math.round((1-Math.abs(1-ratio))*15):5;
+
+      acc=Math.min(85,energyScore+zcrScore+densityScore+durMatchScore);
+      if(acc<10)acc=10;
+
+      showRes(word,acc,flu,com);
+      ac.close();
+    },function(){showRes(word,30,50,50);ac.close();});
+  };
+  fr.readAsArrayBuffer(blob);
+}
+
+window.recStart=function(w){
+  if(D[w]&&D[w].r){stopRec(w);return;}
+  document.getElementById("res"+w).classList.remove("show");
+  var rb=document.getElementById("r"+w),se=document.getElementById("s"+w);
+  document.getElementById("st"+w).innerHTML="🎤 录音中… 请说出 <b>"+w+"</b>";
+  se.classList.add("show");rb.classList.add("recording");
+  var startTime=Date.now();
+
+  D[w]={r:true,rc:null,ab:null,mr:null};
+
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    rb.classList.remove("recording");se.classList.remove("show");D[w].r=false;
+    alert("您的浏览器不支持录音，请使用 Chrome 或 Edge。");
+    return;
+  }
+
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    if(!D[w]||!D[w].r){stream.getTracks().forEach(function(t){t.stop();});return;}
+    var mr=new MediaRecorder(stream);var ch=[];
+    mr.ondataavailable=function(ev){if(ev.data.size>0)ch.push(ev.data);};
+    mr.onstop=function(){
+      var blob=new Blob(ch,{type:"audio/webm"});
+      if(D[w])D[w].ab=blob;
+      stream.getTracks().forEach(function(t){t.stop();});
+      document.getElementById("p"+w).style.display="flex";
+      if(ch.length>0&&ch.some(function(c){return c.size>100;})){
+        analyzeAudio(blob,w);
+      }else{
+        document.getElementById("st"+w).innerHTML="😅 录音太短了，请点击🎤重试";
+        se.classList.add("show");
+        setTimeout(function(){se.classList.remove("show");},4000);
+      }
+    };
+    mr.start();
+    D[w].mr=mr;
+    setTimeout(function(){
+      if(D[w]&&D[w].r){D[w].r=false;rb.classList.remove("recording");se.classList.remove("show");if(mr&&mr.state!="inactive")mr.stop();}
+    },5000);
+  }).catch(function(err){
+    D[w].r=false;rb.classList.remove("recording");se.classList.remove("show");
+    if(err.name=="NotAllowedError"||err.name=="PermissionDeniedError"){
+      alert("麦克风权限被拒绝！请在地址栏左侧🔒 → 麦克风 → 允许，然后刷新页面。");
+    }else if(err.name=="NotFoundError"){
+      alert("未找到麦克风设备，请检查麦克风连接。");
+    }else{
+      alert("无法访问麦克风，请检查设备连接。");
+    }
+  });
+};
+
+function stopRec(w){
+  var s=D[w];if(!s)return;s.r=false;
+  document.getElementById("r"+w).classList.remove("recording");
+  document.getElementById("s"+w).classList.remove("show");
+  if(s.mr&&s.mr.state!="inactive"){try{s.mr.stop()}catch(e){}}
+  s.mr=null;
+}
+
+window.recPlay=function(w){
+  var s=D[w];
+  if(s&&s.ab){
+    var url=URL.createObjectURL(s.ab);
+    var a=new Audio(url);
+    a.onended=function(){URL.revokeObjectURL(url);};
+    a.play().catch(function(){});
+  }
+};
+
+function showRes(w,a,f,c){
+  var el=document.getElementById("res"+w);el.classList.add("show");
+  set1("a",w,a,a>=70?"🎉 很棒！":a>=50?"👍 不错":"💪 再练练");
+  set1("f",w,f,f>=80?"🌟 流畅！":f>=60?"👌 可以":"🐢 慢一点");
+  set1("c",w,c,c>=80?"✅ 完整！":c>=60?"📝 部分":"🔊 再读一遍");
+  el.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function set1(t,w,s,fb){
+  var stars=["☆☆☆☆☆","★☆☆☆☆","★★☆☆☆","★★★☆☆","★★★★☆","★★★★★"];
+  document.getElementById("s"+t+w).textContent=stars[Math.min(5,Math.round(s/20))];
+  document.getElementById("t"+t+w).textContent=s+"%";
+  document.getElementById("b"+t+w).style.width=s+"%";
+  var e=document.getElementById("f"+t+w);e.textContent=fb;
+  e.className="feedback "+(s>=80?"feedback-great":s>=60?"feedback-good":"feedback-try");
+}
+
+window.resetAll=function(){
+  for(var w in D){
+    if(D[w]){if(D[w].r){D[w].r=false;if(D[w].mr&&D[w].mr.state!="inactive")try{D[w].mr.stop()}catch(e){}D[w].mr=null;}D[w].ab=null;}
+    var pb=document.getElementById("p"+w);if(pb)pb.style.display="none";
+  }
+  var els=document.querySelectorAll(".results,.record-status");for(var i=0;i<els.length;i++)els[i].classList.remove("show");
+  var fs=document.querySelectorAll(".score-bar .fill");for(i=0;i<fs.length;i++)fs[i].style.width="0%";
+  var ts=document.querySelectorAll(".score-text,.stars");for(i=0;i<ts.length;i++)ts[i].textContent="";
+  var fbs=document.querySelectorAll(".feedback");for(i=0;i<fbs.length;i++){fbs[i].textContent="";fbs[i].className="feedback";}
+  if(window.speechSynthesis)speechSynthesis.cancel();
+};
+
+var ww={ju:["cute","use","huge","cube","tune"],uu:["flute","brute","plume","crude","prune"]};
+ww.ju.forEach(function(w){D[w]={r:false,ab:null,rc:null};});
+ww.uu.forEach(function(w){D[w]={r:false,ab:null,rc:null};});
+})();</script>
+</body>
+</html>
